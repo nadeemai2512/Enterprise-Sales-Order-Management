@@ -1,0 +1,47 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+    <Dialog title="{i18n>common.create} - {i18n>cust.title}" contentWidth="520px">
+        <content>
+            <f:SimpleForm editable="true" layout="ResponsiveGridLayout" class="sapUiSmallMargin">
+                <f:content>
+                    <Label text="{i18n>cust.name}" required="true"/>
+                    <Input value="{newCustomer>Name}" width="100%"/>
+                    <Label text="{i18n>cust.tier}"/>
+                    <Select selectedKey="{newCustomer>CustomerTier}" change="onTierSelect">
+                        <core:Item key="STANDARD" text="Standard"/>
+                        <core:Item key="GOLD" text="Gold"/>
+                        <core:Item key="PLATINUM" text="Platinum"/>
+                    </Select>
+                    <Label text="{i18n>cust.risk}"/>
+                    <Select selectedKey="{newCustomer>RiskCategory}" change="onRiskSelect">
+                        <core:Item key="LOW" text="Low"/>
+                        <core:Item key="MEDIUM" text="Medium"/>
+                        <core:Item key="HIGH" text="High"/>
+                    </Select>
+                    <Label text="{i18n>cust.creditLimit}"/>
+                    <Input value="{newCustomer>CreditLimit}" type="Number"/>
+                    <Label text="{i18n>cust.exposure}"/>
+                    <Input value="{newCustomer>CurrentExposure}" type="Number"/>
+                    <Label text="S/4HANA BP"/>
+                    <Input value="{newCustomer>S4CustomerID}"/>
+                    <Label text="Email"/>
+                    <Input value="{newCustomer>Email}"/>
+                    <Label text="Phone"/>
+                    <Input value="{newCustomer>Phone}"/>
+                    <Label text="City"/>
+                    <Input value="{newCustomer>City}"/>
+                    <Label text="Country"/>
+                    <Input value="{newCustomer>Country}" maxLength="2"/>
+                    <Label text="{i18n>cust.blocked}"/>
+                    <CheckBox selected="{newCustomer>IsBlocked}"/>
+                </f:content>
+            </f:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="{i18n>common.cancel}" press="onCreateCancel"/>
+            <Button text="{i18n>common.save}" type="Emphasized" press="onCreateConfirm"/>
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

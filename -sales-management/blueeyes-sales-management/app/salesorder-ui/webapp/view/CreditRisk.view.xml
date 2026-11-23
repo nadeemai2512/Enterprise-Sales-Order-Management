@@ -1,0 +1,90 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.CreditRisk"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Page id="creditRiskPage" title="{i18n>credit.title}"
+        busy="{credit>/busy}" busyIndicatorDelay="0">
+        <customHeader>
+            <Bar>
+                <contentLeft><Title text="{i18n>credit.title}" level="H2"/></contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent" tooltip="{i18n>common.refresh}"/>
+                    <SearchField width="240px" liveChange="onSearch" placeholder="{i18n>common.search}"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <content>
+            <ScrollContainer height="100%" width="100%" vertical="true">
+                <HBox class="sapUiSmallMargin" wrap="Wrap" alignContent="Start">
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>credit.totalExposure}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://wallet" class="kpiIcon sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{path:'credit>/totalExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{credit>/currency}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>credit.totalLimit}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://money-bills" class="kpiIconOk sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{path:'credit>/totalLimit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{credit>/currency}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>credit.overLimitCustomers}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://alert" class="kpiIconError sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{credit>/overLimitCount}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>credit.blockedCustomers}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://locked" class="kpiIconWarn sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{credit>/blockedCount}"/>
+                        </HBox>
+                    </VBox>
+                </HBox>
+
+                <Panel headerText="{i18n>credit.portfolio}" class="sapUiSmallMargin">
+                    <Table id="creditTable" items="{credit>/items}" noDataText="{i18n>common.noCustomers}">
+                        <columns>
+                            <Column><Text text="{i18n>cust.name}"/></Column>
+                            <Column><Text text="{i18n>cust.risk}"/></Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>cust.creditLimit}"/></Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>cust.exposure}"/></Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>cust.remaining}"/></Column>
+                            <Column><Text text="{i18n>cust.utilization}"/></Column>
+                            <Column><Text text="{i18n>cust.blocked}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>common.actions}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem highlight="{credit>highlight}">
+                                <cells>
+                                    <VBox>
+                                        <Text text="{credit>Name}"/>
+                                        <Label text="{credit>S4CustomerID}" design="Standard" class="sapUiTinyMarginTop"/>
+                                    </VBox>
+                                    <ObjectStatus text="{credit>RiskCategory}" state="{credit>riskState}"/>
+                                    <ObjectNumber number="{path:'credit>CreditLimit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{credit>CurrencyUnit}"/>
+                                    <ObjectNumber number="{path:'credit>CurrentExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{credit>CurrencyUnit}"/>
+                                    <ObjectNumber number="{path:'credit>Remaining', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{credit>CurrencyUnit}"/>
+                                    <VBox class="sapUiTinyMarginEnd">
+                                        <ProgressIndicator percent="{credit>utilization}"
+                                            displayValue="{credit>utilizationText}" width="100%"
+                                            barColor="{credit>barColor}"/>
+                                    </VBox>
+                                    <ObjectStatus text="{= ${credit>IsBlocked} ? 'Blocked' : 'Active' }" state="{= ${credit>IsBlocked} ? 'Error' : 'Success' }"/>
+                                    <HBox>
+                                        <Button icon="sap-icon://message-information" press="onCreditSummary" type="Transparent" tooltip="{i18n>cust.creditSummary}"/>
+                                    </HBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+            </ScrollContainer>
+        </content>
+    </Page>
+</mvc:View>

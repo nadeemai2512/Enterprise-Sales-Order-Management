@@ -1,0 +1,57 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.Product"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Page id="productPage" title="{i18n>prod.title}"
+        busy="{filter>/busy}" busyIndicatorDelay="0">
+        <customHeader>
+            <Bar>
+                <contentLeft><Title text="{i18n>prod.title}" level="H2"/></contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://add" text="{i18n>common.create}" press="onCreate" type="Emphasized"
+                        visible="{user>/roles/Admin}"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent" tooltip="{i18n>common.refresh}"/>
+                    <SearchField width="240px" liveChange="onSearch" placeholder="{i18n>common.search}"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <content>
+            <Table id="productTable"
+                items="{path:'odata>/Products', parameters:{ $$updateGroupId: 'changes' }}"
+                growing="true" growingThreshold="50" noDataText="{i18n>common.noProducts}">
+                <columns>
+                    <Column><Text text="{i18n>prod.code}"/></Column>
+                    <Column><Text text="{i18n>prod.name}"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>prod.basePrice}"/></Column>
+                    <Column hAlign="End"><Text text="{i18n>prod.stock}"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>prod.maxDiscount}"/></Column>
+                    <Column><Text text="{i18n>prod.active}"/></Column>
+                    <Column hAlign="End"><Text text="{i18n>common.actions}"/></Column>
+                </columns>
+                <items>
+                    <ColumnListItem highlight="{= ${odata>StockAvailable} &lt;= ${odata>LowStockThreshold} ? 'Error' : 'None' }">
+                        <cells>
+                            <Text text="{odata>ProductCode}"/>
+                            <VBox>
+                                <Text text="{odata>Name}"/>
+                                <Label text="{odata>Description}" design="Standard" class="sapUiTinyMarginTop"/>
+                            </VBox>
+                            <ObjectNumber number="{path:'odata>BasePrice', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{odata>Currency}"/>
+                            <ObjectNumber number="{odata>StockAvailable}" unit="{odata>UoM}"
+                                state="{= ${odata>StockAvailable} &lt;= ${odata>LowStockThreshold} ? 'Error' : 'Success' }"/>
+                            <Text text="{path:'odata>MaxDiscountAllowed', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}} %"/>
+                            <ObjectStatus text="{= ${odata>IsActive} ? 'Active' : 'Inactive' }" state="{= ${odata>IsActive} ? 'Success' : 'Error' }"/>
+                            <HBox>
+                                <Button icon="sap-icon://add-stock" press="onAdjustStock" type="Transparent" tooltip="{i18n>prod.adjustStock}" visible="{user>/roles/Admin}"/>
+                                <Button icon="sap-icon://switch" press="onToggleActive" type="Transparent"
+                                    tooltip="{i18n>prod.toggleActive}" visible="{user>/roles/Admin}"/>
+                                <Button icon="sap-icon://delete" press="onDelete" type="Transparent" tooltip="{i18n>common.delete}" visible="{user>/roles/Admin}"/>
+                            </HBox>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+    </Page>
+</mvc:View>

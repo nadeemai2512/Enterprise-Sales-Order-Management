@@ -1,0 +1,91 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.Pricing"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+    <Page id="pricingPage" title="{i18n>pricing.title}"
+        busy="{pricing>/busy}" busyIndicatorDelay="0">
+        <customHeader>
+            <Bar>
+                <contentLeft><Title text="{i18n>pricing.title}" level="H2"/></contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent" tooltip="{i18n>common.refresh}"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <content>
+            <ScrollContainer height="100%" width="100%" vertical="true">
+                <Panel headerText="{i18n>pricing.rules}" class="sapUiSmallMargin">
+                    <f:SimpleForm editable="false" layout="ResponsiveGridLayout"
+                        labelSpanL="4" labelSpanM="4" columnsL="3" columnsM="2">
+                        <f:content>
+                            <Label text="{i18n>pricing.taxRate}"/>
+                            <Text text="{pricing>/taxRate} %"/>
+                            <Label text="{i18n>pricing.autoMax}"/>
+                            <Text text="{pricing>/autoMax}"/>
+                            <Label text="{i18n>pricing.l1Max}"/>
+                            <Text text="{pricing>/l1Max}"/>
+                            <Label text="{i18n>pricing.volume100}"/>
+                            <Text text="{i18n>pricing.discount10}"/>
+                            <Label text="{i18n>pricing.volume50}"/>
+                            <Text text="{i18n>pricing.discount5}"/>
+                            <Label text="{i18n>pricing.tierGold}"/>
+                            <Text text="{i18n>pricing.discount2}"/>
+                            <Label text="{i18n>pricing.tierPlatinum}"/>
+                            <Text text="{i18n>pricing.discount5}"/>
+                            <Label text="{i18n>pricing.cap}"/>
+                            <Text text="{i18n>pricing.capText}"/>
+                        </f:content>
+                    </f:SimpleForm>
+                </Panel>
+
+                <Panel headerText="{i18n>pricing.productPrices}" class="sapUiSmallMargin">
+                    <Table id="pricingTable" items="{pricingRows>/items}" noDataText="{i18n>common.noProducts}">
+                        <columns>
+                            <Column><Text text="{i18n>prod.code}"/></Column>
+                            <Column><Text text="{i18n>prod.name}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>prod.basePrice}"/></Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>pricing.net100}"/></Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>pricing.net50}"/></Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>prod.maxDiscount}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{pricingRows>ProductCode}"/>
+                                    <Text text="{pricingRows>Name}"/>
+                                    <ObjectNumber number="{path:'pricingRows>BasePrice', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{pricingRows>Currency}"/>
+                                    <Text text="{path:'pricingRows>net100', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                    <Text text="{path:'pricingRows>net50', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                    <Text text="{path:'pricingRows>MaxDiscountAllowed', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}} %"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+
+                <Panel headerText="{i18n>pricing.tiers}" class="sapUiSmallMargin">
+                    <Table id="tiersTable" items="{tiers>/items}" noDataText="{i18n>common.noCustomers}">
+                        <columns>
+                            <Column><Text text="{i18n>cust.tier}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>pricing.tierBonus}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>cust.customers}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>cust.avgCredit}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{tiers>tier}"/>
+                                    <Text text="{tiers>bonus} %"/>
+                                    <Text text="{tiers>count}"/>
+                                    <Text text="{path:'tiers>avgCredit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+            </ScrollContainer>
+        </content>
+    </Page>
+</mvc:View>

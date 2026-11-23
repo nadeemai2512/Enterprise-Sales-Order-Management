@@ -1,0 +1,169 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.Dashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout"
+    xmlns:tnt="sap.tnt"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:vizData="sap.viz.ui5.data"
+    xmlns:feed="sap.viz.ui5.controls.common.feeds">
+    <Page id="dashboardPage" showNavButton="false"
+        busy="{kpi>/busy}" busyIndicatorDelay="0">
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Title text="{i18n>dash.title}" level="H2"/>
+                </contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://sales-order" text="{i18n>nav.createOrder}" press="onNavCreate" type="Emphasized"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent" tooltip="{i18n>common.refresh}"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <content>
+            <ScrollContainer height="100%" width="100%" vertical="true">
+                <!-- KPI cards (all values aggregated live from the backend) -->
+                <HBox class="kpis sapUiSmallMargin" wrap="Wrap" alignContent="Start">
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.totalOrders}" design="Standard"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://sales-order" class="kpiIcon sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{kpi>/totalOrders}" unit="{i18n>dash.orders}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.draftOrders}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://edit" class="kpiIcon sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{kpi>/draftOrders}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.pendingL1}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://approvals" class="kpiIconWarn sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{kpi>/pendingL1}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.pendingL2}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://process" class="kpiIconWarn sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{kpi>/pendingL2}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.approved}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://accept" class="kpiIconOk sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{kpi>/approvedOrders}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.rejected}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://decline" class="kpiIconError sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{kpi>/rejectedOrders}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.synced}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://synchronize" class="kpiIconOk sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{kpi>/syncedOrders}"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="kpiCard sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <Label text="{i18n>dash.totalSales}"/>
+                        <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                            <core:Icon src="sap-icon://money-bills" class="kpiIcon sapUiTinyMarginEnd"/>
+                            <ObjectNumber number="{parts:[{path:'kpi>/totalSalesAmount'}], formatter:'.fmtMoney'}"
+                                unit="{kpi>/currency}"/>
+                        </HBox>
+                    </VBox>
+                </HBox>
+
+                <!-- Charts (fed from backend aggregations) -->
+                <HBox class="sapUiSmallMargin" wrap="Wrap" alignContent="Start">
+                    <Panel headerText="{i18n>dash.statusChart}" class="chartPanel sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                        <viz:VizFrame id="statusChart" vizType="column" uiConfig="{applicationSet:'fiori'}"
+                            width="100%" height="320px"
+                            vizProperties="{
+                                title: { visible: false },
+                                plotArea: { colorPalette: ['#0a6ed1','#6c32a9','#f0ab00','#36a360','#ee3939','#26e5a3','#d9670a'], dataLabel: { visible: true } },
+                                categoryAxis: { title: { visible: false } },
+                                valueAxis: { title: { visible: false } },
+                                legend: { visible: false }
+                            }">
+                            <viz:dataset>
+                                <vizData:FlattenedDataset data="{statusChart>/items}">
+                                    <vizData:dimensions>
+                                        <vizData:DimensionDefinition name="Status" value="{statusChart>status}" />
+                                    </vizData:dimensions>
+                                    <vizData:measures>
+                                        <vizData:MeasureDefinition name="Orders" value="{statusChart>count}" />
+                                    </vizData:measures>
+                                </vizData:FlattenedDataset>
+                            </viz:dataset>
+                            <viz:feeds>
+                                <feed:FeedItem uid="valueAxis" type="Measure" values="Orders"/>
+                                <feed:FeedItem uid="categoryAxis" type="Dimension" values="Status"/>
+                            </viz:feeds>
+                        </viz:VizFrame>
+                    </Panel>
+                    <Panel headerText="{i18n>dash.creditRisk}" class="chartPanel sapUiSmallMarginBottom">
+                        <viz:VizFrame id="riskChart" vizType="donut" uiConfig="{applicationSet:'fiori'}"
+                            width="100%" height="320px"
+                            vizProperties="{
+                                title: { visible: false },
+                                plotArea: { dataLabel: { visible: true } },
+                                legend: { visible: true }
+                            }">
+                            <viz:dataset>
+                                <vizData:FlattenedDataset data="{riskChart>/items}">
+                                    <vizData:dimensions>
+                                        <vizData:DimensionDefinition name="Risk" value="{riskChart>risk}" />
+                                    </vizData:dimensions>
+                                    <vizData:measures>
+                                        <vizData:MeasureDefinition name="Customers" value="{riskChart>count}" />
+                                    </vizData:measures>
+                                </vizData:FlattenedDataset>
+                            </viz:dataset>
+                            <viz:feeds>
+                                <feed:FeedItem uid="color" type="Dimension" values="Risk"/>
+                                <feed:FeedItem uid="size" type="Measure" values="Customers"/>
+                            </viz:feeds>
+                        </viz:VizFrame>
+                    </Panel>
+                </HBox>
+
+                <!-- Recent orders (live backend binding, navigates to detail) -->
+                <Panel headerText="{i18n>dash.recentOrders}" class="sapUiSmallMargin">
+                    <Table id="recentTable" items="{recent>/items}" mode="SingleSelectMaster" itemPress="onOrderPress"
+                        noDataText="{i18n>common.noOrders}">
+                        <columns>
+                            <Column><Text text="{i18n>so.orderNumber}"/></Column>
+                            <Column><Text text="{i18n>common.customer}"/></Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>common.date}"/></Column>
+                            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>common.amount}"/></Column>
+                            <Column><Text text="{i18n>common.status}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem type="Active">
+                                <cells>
+                                    <Text text="{recent>OrderNumber}"/>
+                                    <Text text="{recent>CustomerName}"/>
+                                    <Text text="{recent>OrderDate}"/>
+                                    <ObjectNumber number="{path: 'recent>TotalAmount', type: 'sap.ui.model.type.Float', formatOptions: { decimals: 2 }}" unit="{recent>Currency}"/>
+                                    <ObjectStatus text="{path:'recent>Status', formatter:'.statusText'}"
+                                        state="{path:'recent>Status', formatter:'.statusState'}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+            </ScrollContainer>
+        </content>
+    </Page>
+</mvc:View>

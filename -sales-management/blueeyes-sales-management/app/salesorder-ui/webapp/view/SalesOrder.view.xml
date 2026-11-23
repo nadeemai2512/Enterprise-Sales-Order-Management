@@ -1,0 +1,120 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.SalesOrder"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:layout="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core">
+    <Page id="createOrderPage" title="{i18n>so.title}" showNavButton="true" navButtonPress="onCancel">
+        <content>
+            <ScrollContainer height="100%" width="100%" vertical="true">
+                <f:Form editable="true" class="sapUiSmallMargin">
+                    <f:layout>
+                        <f:ResponsiveGridLayout/>
+                    </f:layout>
+                    <f:formContainers>
+                        <f:FormContainer title="{i18n>so.title}">
+                            <f:formElements>
+                                <f:FormElement label="{i18n>so.orderDate}">
+                                    <f:fields>
+                                        <DatePicker value="{viewState>/order/OrderDate}" displayFormat="yyyy-MM-dd"/>
+                                    </f:fields>
+                                </f:FormElement>
+                                <f:FormElement label="{i18n>so.selectCustomer}" required="true">
+                                    <f:fields>
+                                        <Select items="{odata>/Customers}" selectedKey="{viewState>/order/CustomerID}" change="onCustomerChange">
+                                            <core:Item key="{odata>ID}" text="{odata>Name}"/>
+                                        </Select>
+                                    </f:fields>
+                                </f:FormElement>
+                            </f:formElements>
+                        </f:FormContainer>
+
+                        <!-- Customer credit summary -->
+                        <f:FormContainer title="{i18n>cust.title}">
+                            <f:formElements>
+                                <f:FormElement label="{i18n>so.creditLimit}"><f:fields><Text text="{path:'viewState>/customer/CreditLimit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                <f:FormElement label="{i18n>so.currentExposure}"><f:fields><Text text="{path:'viewState>/customer/CurrentExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                <f:FormElement label="{i18n>so.riskCategory}"><f:fields><Text text="{viewState>/customer/RiskCategory}"/></f:fields></f:FormElement>
+                                <f:FormElement label="{i18n>so.customerTier}"><f:fields><Text text="{viewState>/customer/CustomerTier}"/></f:fields></f:FormElement>
+                            </f:formElements>
+                        </f:FormContainer>
+                    </f:formContainers>
+                </f:Form>
+
+                <!-- Order items -->
+                <Panel headerText="{i18n>so.addProduct}" class="sapUiSmallMargin">
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="{i18n>so.addProduct}"/>
+                            <ToolbarSpacer/>
+                            <Button icon="sap-icon://add" text="{i18n>so.addProduct}" press="onAddProduct"/>
+                        </Toolbar>
+                    </headerToolbar>
+                    <Table items="{viewState>/order/items}" noDataText="{i18n>so.validation.noItems}">
+                        <columns>
+                            <Column><Text text="{i18n>so.selectProduct}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>common.quantity}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>so.unitPrice}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>prod.stock}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>common.actions}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Select items="{odata>/Products}" selectedKey="{viewState>ProductID}" change="onProductChange">
+                                        <core:Item key="{odata>ID}" text="{odata>Name}"/>
+                                    </Select>
+                                    <Input value="{viewState>Quantity}" type="Number" valueState="{viewState>valueState}" valueStateText="{viewState>valueStateText}" liveChange="onQuantityChange"/>
+                                    <Text text="{path:'viewState>UnitPrice', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                    <Text text="{viewState>stockAvailable}"/>
+                                    <Button icon="sap-icon://delete" press="onRemoveProduct" type="Transparent"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+
+                <!-- Pricing preview -->
+                <Panel headerText="{i18n>so.preview}" class="sapUiSmallMargin" busy="{viewState>/busy}">
+                    <f:Form editable="false">
+                        <f:layout><f:ResponsiveGridLayout/></f:layout>
+                        <f:formContainers>
+                            <f:FormContainer>
+                                <f:formElements>
+                                    <f:FormElement label="{i18n>so.grossAmount}"><f:fields><Text text="{path:'viewState>/preview/GrossAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.discountAmount}"><f:fields><Text text="{path:'viewState>/preview/DiscountAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.netAmount}"><f:fields><Text text="{path:'viewState>/preview/NetAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.taxAmount}"><f:fields><Text text="{path:'viewState>/preview/TaxAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.totalAmount}"><f:fields><ObjectNumber number="{path:'viewState>/preview/TotalAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="USD"/></f:fields></f:FormElement>
+                                </f:formElements>
+                            </f:FormContainer>
+                            <f:FormContainer title="{i18n>so.creditUtilization}">
+                                <f:formElements>
+                                    <f:FormElement label="{i18n>so.creditLimit}"><f:fields><Text text="{path:'viewState>/preview/CreditLimit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.currentExposure}"><f:fields><Text text="{path:'viewState>/preview/CurrentExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.newExposure}"><f:fields><Text text="{path:'viewState>/preview/NewExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.remainingCredit}"><f:fields><Text text="{path:'viewState>/preview/RemainingCredit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>so.creditUtilization}">
+                                        <f:fields>
+                                            <ObjectStatus text="{path:'viewState>/preview/CreditUtilization', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}} %"
+                                                state="{= ${viewState>/preview/CreditUtilization} > 100 ? 'Error' : ${viewState>/preview/CreditUtilization} > 80 ? 'Warning' : 'Success' }"/>
+                                        </f:fields>
+                                    </f:FormElement>
+                                    <f:FormElement label="{i18n>so.recommendedApproval}"><f:fields><Text text="{viewState>/preview/RecommendedApprovalLevel}"/></f:fields></f:FormElement>
+                                </f:formElements>
+                            </f:FormContainer>
+                        </f:formContainers>
+                    </f:Form>
+                </Panel>
+            </ScrollContainer>
+        </content>
+        <footer>
+            <Toolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>common.cancel}" press="onCancel"/>
+                <Button text="{i18n>common.submit}" type="Emphasized" press="onSubmit" enabled="{viewState>/submitEnabled}"/>
+            </Toolbar>
+        </footer>
+    </Page>
+</mvc:View>

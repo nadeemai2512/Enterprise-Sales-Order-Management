@@ -1,0 +1,162 @@
+{
+  "id": "blueeyes.sales.order.approval",
+  "name": "BlueEyes Sales Order Approval",
+  "description": "Multi-level approval workflow triggered by the BlueEyes Sales Management CAP service. Routes to the Sales Manager (L1) and, when required, the Finance Director (L2). Decisions are posted back to the CAP processApprovalDecision action.",
+  "version": "1.0.0",
+  "status": "ACTIVE",
+  "markers": [],
+  "variables": [
+    { "name": "orderId",              "type": "string",  "sensitivity": "none" },
+    { "name": "orderNumber",          "type": "string",  "sensitivity": "none" },
+    { "name": "customerName",         "type": "string",  "sensitivity": "none" },
+    { "name": "customerTier",         "type": "string",  "sensitivity": "none" },
+    { "name": "riskCategory",         "type": "string",  "sensitivity": "none" },
+    { "name": "totalAmount",          "type": "number",  "sensitivity": "none" },
+    { "name": "currency",             "type": "string",  "sensitivity": "none" },
+    { "name": "creditLimit",          "type": "number",  "sensitivity": "none" },
+    { "name": "currentExposure",      "type": "number",  "sensitivity": "none" },
+    { "name": "newExposure",          "type": "number",  "sensitivity": "none" },
+    { "name": "creditOverrun",        "type": "number",  "sensitivity": "none" },
+    { "name": "approvalLevel",        "type": "string",  "sensitivity": "none" }
+  ],
+  "forms": [
+    {
+      "id": "form.l1.approval",
+      "name": "Level 1 Approval - Sales Manager",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "decision":  { "type": "string", "enum": ["APPROVED", "REJECTED"], "title": "Decision" },
+          "comments":  { "type": "string", "title": "Comments", "minLength": 1 }
+        },
+        "required": ["decision", "comments"]
+      },
+      "uischema": {
+        "decision": { "ui:widget": "radio" },
+        "comments": { "ui:widget": "textarea" }
+      }
+    },
+    {
+      "id": "form.l2.approval",
+      "name": "Level 2 Approval - Finance Director",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "decision":  { "type": "string", "enum": ["APPROVED", "REJECTED"], "title": "Decision" },
+          "comments":  { "type": "string", "title": "Comments", "minLength": 1 }
+        },
+        "required": ["decision", "comments"]
+      },
+      "uischema": {
+        "decision": { "ui:widget": "radio" },
+        "comments": { "ui:widget": "textarea" }
+      }
+    }
+  ],
+  "processes": [
+    {
+      "id": "process.approval",
+      "name": "Sales Order Approval Process",
+      "type": "bpmn",
+      "steps": [
+        {
+          "id": "task.l1",
+          "name": "Sales Manager approval",
+          "type": "userTask",
+          "formId": "form.l1.approval",
+          "recipients": ["role:SalesManager"],
+          "input": {
+            "Order Number":        "${orderNumber}",
+            "Customer":            "${customerName}",
+            "Order Amount":        "${totalAmount} ${currency}",
+            "Credit Limit":        "${creditLimit} ${currency}",
+            "Current Exposure":    "${currentExposure} ${currency}",
+            "Projected Exposure":  "${newExposure} ${currency}",
+            "Credit Overrun":      "${creditOverrun} ${currency}",
+            "Risk Category":       "${riskCategory}",
+            "Customer Tier":       "${customerTier}"
+          },
+          "onComplete": {
+            "call": {
+              "method": "POST",
+              "url": "${env:CAP_BASE_URL}/odata/v4/sales/processApprovalDecision",
+              "auth": "clientCredentials:${env:XSUAA_CLIENT_ID}:${env:XSUAA_CLIENT_SECRET}",
+              "headers": { "Content-Type": "application/json" },
+              "body": {
+                "orderID":            "${orderId}",
+                "workflowInstanceID": "${instance.id}",
+                "approvalLevel":      1,
+                "decision":           "${form.l1.approval.decision}",
+                "approverUser":       "${user.id}",
+                "approverRole":       "SalesManager",
+                "comments":           "${form.l1.approval.comments}"
+              }
+            }
+          },
+          "branches": [
+            { "condition": "${form.l1.approval.decision} == 'REJECTED'", "goto": "end.rejected" },
+            { "condition": "${approvalLevel} == 'L1'",                    "goto": "end.approved" },
+            { "condition": "${approvalLevel} == 'L2'",                    "goto": "task.l2" }
+          ]
+        },
+        {
+          "id": "task.l2",
+          "name": "Finance Director approval",
+          "type": "userTask",
+          "formId": "form.l2.approval",
+          "recipients": ["role:FinanceDirector"],
+          "input": {
+            "Order Number":        "${orderNumber}",
+            "Customer":            "${customerName}",
+            "Order Amount":        "${totalAmount} ${currency}",
+            "Credit Overrun":      "${creditOverrun} ${currency}",
+            "Risk Category":       "${riskCategory}",
+            "Sales Manager Decision": "${form.l1.approval.decision}",
+            "Sales Manager Comments": "${form.l1.approval.comments}"
+          },
+          "onComplete": {
+            "call": {
+              "method": "POST",
+              "url": "${env:CAP_BASE_URL}/odata/v4/sales/processApprovalDecision",
+              "auth": "clientCredentials:${env:XSUAA_CLIENT_ID}:${env:XSUAA_CLIENT_SECRET}",
+              "headers": { "Content-Type": "application/json" },
+              "body": {
+                "orderID":            "${orderId}",
+                "workflowInstanceID": "${instance.id}",
+                "approvalLevel":      2,
+                "decision":           "${form.l2.approval.decision}",
+                "approverUser":       "${user.id}",
+                "approverRole":       "FinanceDirector",
+                "comments":           "${form.l2.approval.comments}"
+              }
+            }
+          },
+          "branches": [
+            { "condition": "${form.l2.approval.decision} == 'REJECTED'", "goto": "end.rejected" },
+            { "condition": "true",                                       "goto": "end.approved" }
+          ]
+        },
+        { "id": "end.approved",  "type": "end" },
+        { "id": "end.rejected",  "type": "end" }
+      ]
+    }
+  ],
+  "start": { "processId": "process.approval" },
+  "trigger": {
+    "type": "rest",
+    "inputMapping": {
+      "orderId":         "${trigger.context.orderId}",
+      "orderNumber":     "${trigger.context.orderNumber}",
+      "customerName":    "${trigger.context.customerName}",
+      "customerTier":    "${trigger.context.customerTier}",
+      "riskCategory":    "${trigger.context.riskCategory}",
+      "totalAmount":     "${trigger.context.totalAmount}",
+      "currency":        "${trigger.context.currency}",
+      "creditLimit":     "${trigger.context.creditLimit}",
+      "currentExposure": "${trigger.context.currentExposure}",
+      "newExposure":     "${trigger.context.newExposure}",
+      "creditOverrun":   "${trigger.context.creditOverrun}",
+      "approvalLevel":   "${trigger.context.approvalLevel}"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.MyOrders"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout">
+    <Page id="myOrdersPage" title="{i18n>nav.myOrders}"
+        busy="{filter>/busy}" busyIndicatorDelay="0">
+        <customHeader>
+            <Bar>
+                <contentLeft><Title text="{i18n>nav.myOrders}" level="H2"/></contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent" tooltip="{i18n>common.refresh}"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <headerContent>
+            <l:HorizontalLayout class="sapUiSmallMarginEnd" allowWrapping="true">
+                <Select selectedKey="{filter>/status}" change="onFilter" class="sapUiSmallMarginEnd"
+                    forceSelection="true" width="200px">
+                    <core:Item key="" text="{i18n>filter.allStatuses}"/>
+                    <core:Item key="DRAFT" text="{i18n>status.DRAFT}"/>
+                    <core:Item key="PENDING_L1" text="{i18n>status.PENDING_L1}"/>
+                    <core:Item key="PENDING_L2" text="{i18n>status.PENDING_L2}"/>
+                    <core:Item key="APPROVED" text="{i18n>status.APPROVED}"/>
+                    <core:Item key="REJECTED" text="{i18n>status.REJECTED}"/>
+                    <core:Item key="SYNCED_S4" text="{i18n>status.SYNCED_S4}"/>
+                    <core:Item key="SYNC_FAILED" text="{i18n>status.SYNC_FAILED}"/>
+                </Select>
+                <SearchField width="240px" value="{filter>/orderNumber}" liveChange="onFilter"
+                    placeholder="{i18n>so.orderNumber}" search="onFilter"/>
+                <Button text="{i18n>filter.reset}" press="onReset" type="Transparent"/>
+            </l:HorizontalLayout>
+        </headerContent>
+        <content>
+            <Table id="ordersTable" items="{odata>/SalesOrders}" mode="SingleSelectMaster" itemPress="onRowPress"
+                growing="true" growingThreshold="50" noDataText="{i18n>common.noOrders}">
+                <columns>
+                    <Column><Text text="{i18n>so.orderNumber}"/></Column>
+                    <Column><Text text="{i18n>common.customer}"/></Column>
+                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>common.date}"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>common.amount}"/></Column>
+                    <Column><Text text="{i18n>common.status}"/></Column>
+                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>appr.approvalReason}"/></Column>
+                    <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>integ.s4order}"/></Column>
+                </columns>
+                <items>
+                    <ColumnListItem type="Active">
+                        <cells>
+                            <Text text="{odata>OrderNumber}"/>
+                            <Text text="{odata>Customer/Name}"/>
+                            <Text text="{path:'odata>OrderDate', formatter:'.fmtDate'}"/>
+                            <ObjectNumber number="{path:'odata>TotalAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{odata>Currency}"/>
+                            <ObjectStatus text="{odata>Status}" state="{= ${odata>Status} === 'SYNCED_S4' ? 'Success' : ${odata>Status} === 'APPROVED' ? 'Success' : ${odata>Status} === 'REJECTED' ? 'Error' : ${odata>Status} === 'SYNC_FAILED' ? 'Error' : ${odata>Status} === 'PENDING_L1' ? 'Warning' : ${odata>Status} === 'PENDING_L2' ? 'Warning' : 'None' }"/>
+                            <Text text="{odata>ApprovalReason}" maxLines="2"/>
+                            <Text text="{odata>S4SalesOrderNumber}"/>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+    </Page>
+</mvc:View>

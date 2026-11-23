@@ -1,0 +1,145 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.OrderDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout">
+    <Page id="orderDetailPage" title="{i18n>det.title}" showNavButton="true" navButtonPress="onNavBack"
+        busy="{detail>/busy}" busyIndicatorDelay="0">
+        <content>
+            <IconTabBar class="sapUiSmallMargin" id="detailTabs">
+                <items>
+                    <IconTabFilter icon="sap-icon://sales-order" text="{i18n>det.order}">
+                        <f:Form editable="false">
+                            <f:layout><f:ResponsiveGridLayout/></f:layout>
+                            <f:formContainers>
+                                <f:FormContainer>
+                                    <f:formElements>
+                                        <f:FormElement label="{i18n>so.orderNumber}"><f:fields><Text text="{detail>/order/OrderNumber}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>common.customer}"><f:fields><Text text="{detail>/customer/Name}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>common.date}"><f:fields><Text text="{detail>/order/OrderDate}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>common.status}"><f:fields><ObjectStatus text="{detail>/order/Status}" state="{detail>/statusState}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>det.workflowId}"><f:fields><Text text="{detail>/order/WorkflowInstanceID}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>integ.s4order}"><f:fields><Text text="{detail>/order/S4SalesOrderNumber}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>appr.approvalReason}"><f:fields><Text text="{detail>/order/ApprovalReason}" wrapping="true"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>det.createdBy}"><f:fields><Text text="{detail>/order/CreatedBy}"/></f:fields></f:FormElement>
+                                    </f:formElements>
+                                </f:FormContainer>
+                            </f:formContainers>
+                        </f:Form>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://list" text="{i18n>det.items}">
+                        <Table items="{detail>/items}" noDataText="{i18n>common.noItems}">
+                            <columns>
+                                <Column><Text text="{i18n>prod.name}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>common.quantity}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>so.unitPrice}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>so.discountPct}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>so.grossAmount}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>so.discountAmount}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>so.netAmount}"/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{detail>ProductName}"/>
+                                        <Text text="{detail>Quantity}"/>
+                                        <Text text="{path:'detail>UnitPrice', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                        <Text text="{path:'detail>AppliedDiscountPct', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}} %"/>
+                                        <Text text="{path:'detail>GrossLineTotal', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                        <Text text="{path:'detail>DiscountAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                        <Text text="{path:'detail>LineTotal', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://money" text="{i18n>det.pricing}">
+                        <f:Form editable="false">
+                            <f:layout><f:ResponsiveGridLayout/></f:layout>
+                            <f:formContainers>
+                                <f:FormContainer>
+                                    <f:formElements>
+                                        <f:FormElement label="{i18n>so.grossAmount}"><f:fields><Text text="{path:'detail>/order/GrossAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>so.discountAmount}"><f:fields><Text text="{path:'detail>/order/DiscountAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>so.netAmount}"><f:fields><Text text="{path:'detail>/order/NetAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>so.taxAmount}"><f:fields><Text text="{path:'detail>/order/TaxAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}} ({path:'detail>/order/TaxRate', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}} %)"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>so.totalAmount}"><f:fields><ObjectNumber number="{path:'detail>/order/TotalAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{detail>/order/Currency}"/></f:fields></f:FormElement>
+                                        <f:FormElement label="{i18n>so.creditOverrun}"><f:fields><ObjectNumber number="{path:'detail>/order/CreditOverrun', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{detail>/order/Currency}"/></f:fields></f:FormElement>
+                                    </f:formElements>
+                                </f:FormContainer>
+                            </f:formContainers>
+                        </f:Form>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://approvals" text="{i18n>det.approvalHistory}">
+                        <List items="{detail>/history}" noDataText="{i18n>common.noHistory}">
+                            <StandardListItem title="{detail>approverUser} ({detail>approverRole}) - {i18n>appr.level} {detail>approvalLevel}"
+                                description="{detail>comments}"
+                                infoState="{= ${detail>decision} === 'APPROVED' ? 'Success' : 'Error' }"
+                                info="{detail>decision}"/>
+                        </List>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://inventory" text="{i18n>det.inventoryStatus}">
+                        <Table items="{detail>/reservations}" noDataText="{i18n>common.noReservations}">
+                            <columns>
+                                <Column><Text text="{i18n>prod.name}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>common.quantity}"/></Column>
+                                <Column><Text text="{i18n>det.resStatus}"/></Column>
+                                <Column><Text text="{i18n>det.reservedAt}"/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{detail>ProductName}"/>
+                                        <Text text="{detail>QuantityReserved}"/>
+                                        <ObjectStatus text="{detail>ReservationStatus}" state="{= ${detail>ReservationStatus} === 'ACTIVE' ? 'Success' : 'None' }"/>
+                                        <Text text="{detail>ReservedAtFormatted}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://sys-monitor" text="{i18n>det.s4Details}">
+                        <Table items="{detail>/integrations}" noDataText="{i18n>common.noIntegrations}">
+                            <columns>
+                                <Column><Text text="{i18n>integ.type}"/></Column>
+                                <Column hAlign="End"><Text text="{i18n>integ.httpStatus}"/></Column>
+                                <Column><Text text="{i18n>integ.apiStatus}"/></Column>
+                                <Column><Text text="{i18n>integ.error}"/></Column>
+                                <Column><Text text="{i18n>integ.lastAttempt}"/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{detail>IntegrationType}"/>
+                                        <Text text="{detail>HTTPStatus}"/>
+                                        <ObjectStatus text="{detail>IntegrationStatus}" state="{= ${detail>IntegrationStatus} === 'SUCCESS' ? 'Success' : 'Error' }"/>
+                                        <Text text="{detail>ErrorMessage}"/>
+                                        <Text text="{detail>CreatedAtFormatted}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </content>
+        <footer>
+            <Toolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>so.submit}" icon="sap-icon://paper-plane" type="Emphasized" press="onSubmitDraft"
+                    visible="{= ${detail>/order/Status} === 'DRAFT' }"/>
+                <Button text="{i18n>integ.retry}" icon="sap-icon://restart" press="onRetrySync"
+                    visible="{= (${detail>/order/Status} === 'SYNC_FAILED' &amp;&amp; ${user>/roles/Admin}) }"/>
+                <Button text="{i18n>common.cancelOrder}" type="Reject" press="onCancel"
+                    visible="{= ${detail>/order/Status} === 'DRAFT' || ${detail>/order/Status} === 'PENDING_L1' || ${detail>/order/Status} === 'PENDING_L2' || (${detail>/order/Status} === 'APPROVED' &amp;&amp; ${user>/roles/Admin}) }"/>
+            </Toolbar>
+        </footer>
+    </Page>
+</mvc:View>

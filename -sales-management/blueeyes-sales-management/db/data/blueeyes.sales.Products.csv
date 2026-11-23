@@ -1,0 +1,9 @@
+ID,ProductCode,Name,Description,BasePrice,Currency,UoM,StockAvailable,LowStockThreshold,MaxDiscountAllowed,IsActive
+3a70c029-110d-5d78-b0ae-09c210effc5c,BE-1001,BlueEyes Safety Goggles,Impact-resistant polycarbonate safety goggles with anti-scratch coating.,45.0,USD,EA,280,50,10,true
+644905ec-9324-5d7b-a4bb-1a2279e74a2e,BE-2002,Industrial Welding Helmet,"Auto-darkening welding helmet with UV/IR protection, shade 9-13.",180.0,USD,EA,100,20,12,true
+dbf68c06-46bd-5f29-ba16-b16d61eadca8,BE-3003,Anti-Fog Lens Spray 250ml,Long-lasting anti-fog spray for safety eyewear.,12.5,USD,EA,1500,200,15,true
+82c57e1a-e5f1-55ba-a604-2fecfdd3ebba,BE-4004,High-Visibility Safety Vest,"Class 2 reflective vest, breathable mesh.",28.0,USD,EA,770,100,10,true
+d7462b4f-065b-5aa4-b8d9-b8abf0e46780,BE-5005,Steel-Toe Safety Boots,"Composite steel-toe boots, oil-resistant sole, sizes 7-13.",95.0,USD,EA,25,30,8,true
+8cae89da-9e7d-51a1-b4f6-42cbcbb00bd2,BE-6006,Disposable Nitrile Gloves (Box 100),"Powder-free nitrile gloves, latex-free.",18.0,USD,EA,1500,100,15,true
+759c902f-82e7-58e3-be1c-ddab003608dd,BE-7007,Pro Face Shield,Full-face protection shield (discontinued).,65.0,USD,EA,0,10,10,false
+b4af777b-6b30-5e6a-aaab-577b79f093cb,BE-8008,Ear Protection Earmuffs,NRR 28dB noise-reduction earmuffs.,38.0,USD,EA,260,40,10,true

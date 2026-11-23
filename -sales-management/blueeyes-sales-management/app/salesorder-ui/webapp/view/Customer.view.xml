@@ -1,0 +1,60 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.Customer"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Page id="customerPage" title="{i18n>cust.title}"
+        busy="{filter>/busy}" busyIndicatorDelay="0">
+        <customHeader>
+            <Bar>
+                <contentLeft><Title text="{i18n>cust.title}" level="H2"/></contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://add" text="{i18n>common.create}" press="onCreate" type="Emphasized"
+                        visible="{user>/roles/Admin}"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent" tooltip="{i18n>common.refresh}"/>
+                    <SearchField width="240px" liveChange="onSearch" placeholder="{i18n>common.search}"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <content>
+            <Table id="customerTable"
+                items="{path:'odata>/Customers', parameters:{ $$updateGroupId: 'changes' }}"
+                growing="true" growingThreshold="50"
+                mode="SingleSelectMaster" noDataText="{i18n>common.noCustomers}">
+                <columns>
+                    <Column><Text text="{i18n>cust.name}"/></Column>
+                    <Column><Text text="{i18n>cust.tier}"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>cust.creditLimit}"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>cust.exposure}"/></Column>
+                    <Column><Text text="{i18n>cust.risk}"/></Column>
+                    <Column><Text text="{i18n>cust.blocked}"/></Column>
+                    <Column hAlign="End"><Text text="{i18n>common.actions}"/></Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <VBox>
+                                <Text text="{odata>Name}"/>
+                                <Label text="{odata>Email}" design="Standard" class="sapUiTinyMarginTop"/>
+                            </VBox>
+                            <Text text="{odata>CustomerTier}"/>
+                            <ObjectNumber number="{path:'odata>CreditLimit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{i18n>cust.currencyShort}"/>
+                            <ObjectNumber number="{path:'odata>CurrentExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"
+                                unit="{i18n>cust.currencyShort}"
+                                state="{= ${odata>CurrentExposure} > ${odata>CreditLimit} ? 'Error' : ${odata>CurrentExposure} / ${odata>CreditLimit} > 0.8 ? 'Warning' : 'Success' }"/>
+                            <ObjectStatus text="{odata>RiskCategory}" state="{= ${odata>RiskCategory} === 'HIGH' ? 'Error' : ${odata>RiskCategory} === 'MEDIUM' ? 'Warning' : 'Success' }"/>
+                            <ObjectStatus text="{= ${odata>IsBlocked} ? 'Blocked' : 'Active' }" state="{= ${odata>IsBlocked} ? 'Error' : 'Success' }"/>
+                            <HBox>
+                                <Button icon="sap-icon://message-information" press="onCreditSummary" type="Transparent" tooltip="{i18n>cust.creditSummary}"/>
+                                <Button icon="sap-icon://edit" press="onEdit" type="Transparent" tooltip="{i18n>common.edit}" visible="{user>/roles/Admin}"/>
+                                <Button icon="sap-icon://lock" press="onToggleBlock" type="Transparent"
+                                    tooltip="{= ${odata>IsBlocked} ? 'Unblock' : 'Block' }" visible="{user>/roles/Admin}"/>
+                                <Button icon="sap-icon://delete" press="onDelete" type="Transparent" tooltip="{i18n>common.delete}" visible="{user>/roles/Admin}"/>
+                            </HBox>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+    </Page>
+</mvc:View>

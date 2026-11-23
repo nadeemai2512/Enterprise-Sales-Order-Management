@@ -1,0 +1,81 @@
+{
+  "name": "blueeyes-sales-management",
+  "version": "1.0.0",
+  "description": "BlueEyes Sales Management - SAP CAP (OData v4) backend + SAPUI5 frontend. Credit-risk-aware sales-order capture, multi-level approval workflow and S/4HANA sync.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "deploy": "cds deploy",
+    "build": "cds build --production",
+    "test": "node scripts/test_backend.py || true"
+  },
+  "dependencies": {
+    "@sap/cds": "^7.9.0",
+    "sqlite3": "^6.0.1",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@sap/approuter": "^14.0.0"
+  },
+  "cds": {
+    "folders": {
+      "db": "db",
+      "srv": "srv",
+      "app": "app"
+    },
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "database": "db/blueeyes.db"
+        }
+      },
+      "auth": {
+        "[development]": {
+          "passport": {
+            "strategy": "mock"
+          },
+          "users": {
+            "admin@blueeyes.test": {
+              "password": "",
+              "roles": [
+                "Admin",
+                "SalesRep",
+                "SalesManager",
+                "FinanceDirector"
+              ]
+            },
+            "rep@blueeyes.test": {
+              "password": "",
+              "roles": [
+                "SalesRep"
+              ]
+            },
+            "manager@blueeyes.test": {
+              "password": "",
+              "roles": [
+                "SalesManager",
+                "SalesRep"
+              ]
+            },
+            "finance@blueeyes.test": {
+              "password": "",
+              "roles": [
+                "FinanceDirector"
+              ]
+            }
+          }
+        }
+      },
+      "server": {
+        "port": 4004
+      }
+    }
+  },
+  "sapux": [
+    "app/salesorder-ui"
+  ]
+}

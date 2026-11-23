@@ -1,0 +1,144 @@
+{
+  "_version": "1.12.0",
+  "sap.app": {
+    "id": "blueeyes.sales.salesorder.ui",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/sales/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "sourceTemplate": {
+      "templateId": "ui5template.basicSAPUI5ApplicationProject",
+      "templateVersion": "1.40.12"
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    },
+    "supportedThemes": ["sap_horizon", "sap_fiori_3"]
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.ui.core": {},
+        "sap.m": {},
+        "sap.f": {},
+        "sap.ui.layout": {},
+        "sap.ui.table": {},
+        "sap.viz": {},
+        "sap.tnt": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": false
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "blueeyes.sales.salesorder.ui.i18n.i18n"
+        }
+      },
+      "odata": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "groupProperties": {
+            "changes": {
+              "submit": "API"
+            }
+          }
+        }
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "async": true,
+        "viewPath": "blueeyes.sales.salesorder.ui.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "clearControlAggregation": false,
+        "bypassed": {
+          "target": "dashboard"
+        }
+      },
+      "routes": [
+        { "name": "dashboard",    "pattern": "",               "target": "dashboard" },
+        { "name": "customers",    "pattern": "customers",      "target": "customers" },
+        { "name": "products",     "pattern": "products",       "target": "products" },
+        { "name": "inventory",    "pattern": "inventory",      "target": "inventory" },
+        { "name": "pricing",      "pattern": "pricing",        "target": "pricing" },
+        { "name": "creditRisk",   "pattern": "credit-risk",    "target": "creditRisk" },
+        { "name": "notifications","pattern": "notifications",  "target": "notifications" },
+        { "name": "createOrder",  "pattern": "create-order",   "target": "createOrder" },
+        { "name": "myOrders",     "pattern": "my-orders",      "target": "myOrders" },
+        { "name": "l1inbox",      "pattern": "l1-inbox",       "target": "l1inbox" },
+        { "name": "l2inbox",      "pattern": "l2-inbox",       "target": "l2inbox" },
+        { "name": "orderDetail",  "pattern": "order/{orderId}", "target": "orderDetail" },
+        { "name": "integration",  "pattern": "integration",    "target": "integration" }
+      ],
+      "targets": {
+        "dashboard":     { "viewName": "Dashboard",     "viewLevel": 1, "controlAggregation": "pages" },
+        "customers":     { "viewName": "Customer",      "viewLevel": 1, "controlAggregation": "pages" },
+        "products":      { "viewName": "Product",       "viewLevel": 1, "controlAggregation": "pages" },
+        "inventory":     { "viewName": "Inventory",     "viewLevel": 1, "controlAggregation": "pages" },
+        "pricing":       { "viewName": "Pricing",       "viewLevel": 1, "controlAggregation": "pages" },
+        "creditRisk":    { "viewName": "CreditRisk",    "viewLevel": 1, "controlAggregation": "pages" },
+        "notifications": { "viewName": "Notifications", "viewLevel": 1, "controlAggregation": "pages" },
+        "createOrder":   { "viewName": "SalesOrder",    "viewLevel": 2, "controlAggregation": "pages" },
+        "myOrders":      { "viewName": "MyOrders",      "viewLevel": 1, "controlAggregation": "pages" },
+        "l1inbox":       { "viewName": "Approval",      "viewLevel": 1, "controlAggregation": "pages" },
+        "l2inbox":       { "viewName": "ApprovalL2",    "viewLevel": 1, "controlAggregation": "pages" },
+        "orderDetail":   { "viewName": "OrderDetail",   "viewLevel": 2, "controlAggregation": "pages" },
+        "integration":   { "viewName": "Integration",   "viewLevel": 1, "controlAggregation": "pages" }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "rootView": {
+      "viewName": "blueeyes.sales.salesorder.ui.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "blueeyes-sales-management-service"
+  }
+}

@@ -1,0 +1,29 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+    <Dialog title="{i18n>cust.title}" contentWidth="480px">
+        <content>
+            <f:Form editable="false" class="sapUiSmallMargin">
+                <f:layout><f:ResponsiveGridLayout/></f:layout>
+                <f:formContainers>
+                    <f:FormContainer>
+                        <f:formElements>
+                            <f:FormElement label="Customer"><f:fields><Text text="{summary>/customerName}"/></f:fields></f:FormElement>
+                            <f:FormElement label="{i18n>cust.creditLimit}"><f:fields><Text text="{path:'summary>/creditLimit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                            <f:FormElement label="{i18n>cust.exposure}"><f:fields><Text text="{path:'summary>/currentExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                            <f:FormElement label="{i18n>cust.remaining}"><f:fields><Text text="{path:'summary>/remainingCredit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                            <f:FormElement label="{i18n>cust.utilization}"><f:fields><ObjectStatus text="{path:'summary>/utilizationPct', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}} %" state="{= ${summary>/utilizationPct} > 100 ? 'Error' : ${summary>/utilizationPct} > 80 ? 'Warning' : 'Success' }"/></f:fields></f:FormElement>
+                            <f:FormElement label="{i18n>cust.risk}"><f:fields><Text text="{summary>/riskCategory}"/></f:fields></f:FormElement>
+                            <f:FormElement label="{i18n>cust.blocked}"><f:fields><ObjectStatus text="{= ${summary>/isBlocked} ? 'Yes' : 'No' }" state="{= ${summary>/isBlocked} ? 'Error' : 'Success' }"/></f:fields></f:FormElement>
+                            <f:FormElement label="Open Orders"><f:fields><Text text="{summary>/openOrderCount}"/></f:fields></f:FormElement>
+                        </f:formElements>
+                    </f:FormContainer>
+                </f:formContainers>
+            </f:Form>
+        </content>
+        <buttons>
+            <Button text="{i18n>common.close}" press="onCloseSummary"/>
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,4 @@
+ID,Order_ID,IntegrationType,RequestPayload,ResponsePayload,HTTPStatus,IntegrationStatus,ErrorMessage,CreatedAt
+8ef08dfc-e6ff-52c3-98ce-ddf99cbf88cb,8d19bbcd-1c4b-5f12-9bab-804d0b49f848,S4HANA_CREATE,"{""SalesOrderType"":""OR""}","{""SalesOrder"":""10000123""}",201,SUCCESS,,2026-11-10T09:02:00Z
+e90566d8-7566-576b-814e-66be79125f6b,807a0d96-6295-5cf9-bfe6-c25b27c25c2f,S4HANA_CREATE,"{""SalesOrderType"":""OR""}","{""error"":{""code"":""500""}}",500,FAILED,S/4HANA backend timeout,2026-11-15T09:03:00Z
+0f489d20-28da-5276-90c1-8d0905e112de,807a0d96-6295-5cf9-bfe6-c25b27c25c2f,S4HANA_RETRY,"{""SalesOrderType"":""OR""}","{""error"":{""code"":""503""}}",503,FAILED,S/4HANA service unavailable,2026-11-15T09:30:00Z

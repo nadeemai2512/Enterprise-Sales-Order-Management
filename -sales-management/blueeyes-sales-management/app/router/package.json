@@ -1,0 +1,15 @@
+{
+  "name": "blueeyes-sales-management-approuter",
+  "version": "1.0.0",
+  "description": "SAP BTP approuter for the BlueEyes Sales Management UI",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node node_modules/@sap/approuter/approuter.js",
+    "start-local": "DESTINATIONS=[{\"name\":\"srv-api\",\"url\":\"http://localhost:4004\",\"forwardAuthToken\":false}] node node_modules/@sap/approuter/approuter.js"
+  },
+  "dependencies": {
+    "@sap/approuter": "^14.0.0"
+  }
+}

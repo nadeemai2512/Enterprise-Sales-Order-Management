@@ -1,0 +1,101 @@
+_schema-version: '3.1'
+ID: blueeyes-sales-management
+version: 1.0.0
+description: BlueEyes Enterprise Sales Order Management - CAP OData V4 backend + SAPUI5 frontend + approuter
+parameters:
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+
+modules:
+  # ---------------------------------------------------------------------------
+  # CAP Node.js backend - serves the OData V4 SalesService at /odata/v4/sales
+  # ---------------------------------------------------------------------------
+  - name: blueeyes-sales-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 256M
+      disk-quota: 512M
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: blueeyes-sales-xsuaa
+    build-parameters:
+      ignore:
+        - node_modules/
+        - db/
+
+  # ---------------------------------------------------------------------------
+  # SAPUI5 frontend - deploys the webapp into the HTML5 application repository
+  # ---------------------------------------------------------------------------
+  - name: blueeyes-sales-ui-deployer
+    type: com.sap.application.content
+    path: app/salesorder-ui
+    requires:
+      - name: blueeyes-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: dist
+
+  # ---------------------------------------------------------------------------
+  # SAP BTP approuter - serves the UI from the HTML5 repo and proxies
+  # /odata/* to the CAP backend (see app/router/xs-app.json)
+  # ---------------------------------------------------------------------------
+  - name: blueeyes-sales-approuter
+    type: approuter.nodejs
+    path: app/router
+    parameters:
+      disk-quota: 256M
+      memory: 256M
+    requires:
+      - name: srv-api
+      - name: blueeyes-sales-xsuaa
+      - name: blueeyes-html5-repo-runtime
+    properties:
+      TENANT_HOST_PATTERN: '^(.*)$.${default-domain}'
+      destinations: |-
+        [
+          {
+            "name": "srv-api",
+            "url": "~{srv-api/srv-url}",
+            "forwardAuthToken": true
+          }
+        ]
+
+resources:
+  # ---------------------------------------------------------------------------
+  # XSUAA - scopes/role templates defined in xs-security.json
+  # ---------------------------------------------------------------------------
+  - name: blueeyes-sales-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: blueeyes-sales-management-${space}
+
+  # ---------------------------------------------------------------------------
+  # HTML5 application repository (host + runtime)
+  # ---------------------------------------------------------------------------
+  - name: blueeyes-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+
+  - name: blueeyes-html5-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime

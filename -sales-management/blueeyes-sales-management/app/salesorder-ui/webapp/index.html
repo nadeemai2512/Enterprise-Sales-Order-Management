@@ -1,0 +1,32 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>BlueEyes Sales Management</title>
+
+    <!-- Bootstrap UI5 from the local build or CDN when running standalone. -->
+    <script id="sap-ui-bootstrap"
+        src="https://ui5.sap.com/resources/sap-ui-core.js"
+        data-sap-ui-resourceroots='{
+            "blueeyes.sales.salesorder.ui": "./"
+        }'
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true"
+        data-sap-ui-preload="false"
+        data-sap-ui-frameOptions="trusted"
+        data-sap-ui-oninit="module:sap/ui/core/ComponentSupport">
+    </script>
+    <style>
+        html, body, #content { height: 100%; margin: 0; padding: 0; }
+    </style>
+</head>
+<body class="sapUiBody" id="content">
+    <div data-sap-ui-component
+         data-name="blueeyes.sales.salesorder.ui"
+         data-id="container"
+         data-settings='{"id": "container"}'>
+    </div>
+</body>
+</html>

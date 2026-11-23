@@ -1,0 +1,48 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.Integration"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Page title="{i18n>integ.title}">
+        <customHeader>
+            <Bar>
+                <contentLeft><Title text="{i18n>integ.title}"/></contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <content>
+            <Table id="integrationTable" items="{odata>/IntegrationLogs}" growing="true" growingThreshold="50"
+                noDataText="{i18n>common.noIntegrations}">
+                <columns>
+                    <Column><Text text="{i18n>integ.type}"/></Column>
+                    <Column><Text text="{i18n>integ.orderNumber}"/></Column>
+                    <Column><Text text="{i18n>integ.apiStatus}"/></Column>
+                    <Column hAlign="End"><Text text="{i18n>integ.httpStatus}"/></Column>
+                    <Column><Text text="{i18n>integ.error}"/></Column>
+                    <Column><Text text="{i18n>integ.lastAttempt}"/></Column>
+                    <Column hAlign="End"><Text text="{i18n>common.actions}"/></Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <Text text="{odata>IntegrationType}"/>
+                            <Text text="{odata>Order/OrderNumber}"/>
+                            <ObjectStatus text="{odata>IntegrationStatus}" state="{= ${odata>IntegrationStatus} === 'SUCCESS' ? 'Success' : ${odata>IntegrationStatus} === 'RETRYING' ? 'Warning' : 'Error' }"/>
+                            <Text text="{odata>HTTPStatus}"/>
+                            <Text text="{odata>ErrorMessage}" maxLines="2"/>
+                            <Text text="{path:'odata>CreatedAt', formatter:'.fmtTimestamp'}"/>
+                            <Button icon="sap-icon://restart" press="onRetry" type="Transparent" tooltip="{i18n>integ.retry}"
+                                visible="{path:'odata>IntegrationStatus', formatter:'.retryVisible'}">
+                                <customData>
+                                    <core:CustomData key="orderId" value="{odata>Order_ID}" writeToDom="false"/>
+                                </customData>
+                            </Button>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+    </Page>
+</mvc:View>

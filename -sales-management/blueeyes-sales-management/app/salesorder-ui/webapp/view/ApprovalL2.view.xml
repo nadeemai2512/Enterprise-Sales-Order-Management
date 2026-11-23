@@ -1,0 +1,107 @@
+<mvc:View
+    controllerName="blueeyes.sales.salesorder.ui.controller.ApprovalL2"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout">
+    <Page id="approvalPage" title="{i18n>appr.l2.title}"
+        busy="{detail>/busy}" busyIndicatorDelay="0">
+        <content>
+            <layout:Splitter orientation="Horizontal" id="approvalSplitter">
+                <Panel width="40%">
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="{i18n>appr.inboxTitle}"/>
+                        </Toolbar>
+                    </headerToolbar>
+                    <Table id="approvalTable" items="{odata>/SalesOrders}" mode="SingleSelectMaster"
+                        itemPress="onOrderSelect" growing="true" growingThreshold="50"
+                        noDataText="{i18n>common.noApprovals}">
+                        <columns>
+                            <Column><Text text="{i18n>appr.orderNumber}"/></Column>
+                            <Column><Text text="{i18n>appr.customer}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>appr.creditOverrun}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem type="Active">
+                                <cells>
+                                    <Text text="{odata>OrderNumber}"/>
+                                    <Text text="{odata>Customer/Name}"/>
+                                    <ObjectNumber number="{path:'odata>CreditOverrun', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{odata>Currency}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+                <Panel width="60%" busy="{detail>/busy}">
+                    <f:Form editable="false">
+                        <f:layout><f:ResponsiveGridLayout/></f:layout>
+                        <f:formContainers>
+                            <f:FormContainer title="{i18n>det.financial}">
+                                <f:formElements>
+                                    <f:FormElement label="{i18n>appr.orderNumber}"><f:fields><Text text="{detail>/order/OrderNumber}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>appr.customer}"><f:fields><Text text="{detail>/customer/Name}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>appr.amount}"><f:fields><ObjectNumber number="{path:'detail>/order/TotalAmount', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{detail>/order/Currency}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>appr.creditLimit}"><f:fields><Text text="{path:'detail>/customer/CreditLimit', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>appr.currentExposure}"><f:fields><Text text="{path:'detail>/customer/CurrentExposure', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>appr.creditOverrun}"><f:fields><ObjectNumber number="{path:'detail>/order/CreditOverrun', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}" unit="{detail>/order/Currency}"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>appr.riskCategory}"><f:fields><ObjectStatus text="{detail>/customer/RiskCategory}" state="{= ${detail>/customer/RiskCategory} === 'HIGH' ? 'Error' : ${detail>/customer/RiskCategory} === 'MEDIUM' ? 'Warning' : 'Success' }"/></f:fields></f:FormElement>
+                                    <f:FormElement label="{i18n>appr.approvalReason}"><f:fields><Text text="{detail>/order/ApprovalReason}" wrapping="true"/></f:fields></f:FormElement>
+                                </f:formElements>
+                            </f:FormContainer>
+                            <f:FormContainer title="{i18n>appr.salesManagerDecision}">
+                                <f:formElements>
+                                    <f:FormElement>
+                                        <f:fields>
+                                            <List items="{detail>/history}" noDataText="{i18n>common.noHistory}">
+                                                <StandardListItem
+                                                    title="{detail>approverUser} ({detail>approverRole})"
+                                                    description="{detail>decision} - {detail>comments}"
+                                                    infoState="{= ${detail>decision} === 'APPROVED' ? 'Success' : 'Error' }"
+                                                    info="{detail>decision}"/>
+                                            </List>
+                                        </f:fields>
+                                    </f:FormElement>
+                                </f:formElements>
+                            </f:FormContainer>
+                            <f:FormContainer title="{i18n>appr.orderItems}">
+                                <f:formElements>
+                                    <f:FormElement>
+                                        <f:fields>
+                                            <Table items="{detail>/items}">
+                                                <columns>
+                                                    <Column><Text text="{i18n>prod.name}"/></Column>
+                                                    <Column hAlign="End"><Text text="{i18n>common.quantity}"/></Column>
+                                                    <Column hAlign="End"><Text text="{i18n>so.netAmount}"/></Column>
+                                                </columns>
+                                                <items>
+                                                    <ColumnListItem>
+                                                        <cells>
+                                                            <Text text="{detail>ProductName}"/>
+                                                            <Text text="{detail>Quantity}"/>
+                                                            <Text text="{path:'detail>LineTotal', type:'sap.ui.model.type.Float', formatOptions:{decimals:2}}"/>
+                                                        </cells>
+                                                    </ColumnListItem>
+                                                </items>
+                                            </Table>
+                                        </f:fields>
+                                    </f:FormElement>
+                                </f:formElements>
+                            </f:FormContainer>
+                        </f:formContainers>
+                    </f:Form>
+                    <Label text="{i18n>common.comments}" design="Bold" class="sapUiSmallMarginBegin"/>
+                    <TextArea id="commentsArea" width="98%" rows="3" growing="true" class="sapUiTinyMargin"/>
+                </Panel>
+            </layout:Splitter>
+        </content>
+        <footer>
+            <Toolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>common.reject}" type="Reject" press="onReject" enabled="{= !!${detail>/order} }"/>
+                <Button text="{i18n>common.approve}" type="Accept" press="onApprove" enabled="{= !!${detail>/order} }"/>
+            </Toolbar>
+        </footer>
+    </Page>
+</mvc:View>

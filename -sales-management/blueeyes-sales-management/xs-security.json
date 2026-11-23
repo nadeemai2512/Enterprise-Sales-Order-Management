@@ -1,0 +1,95 @@
+{
+  "xsappname": "blueeyes-sales-management",
+  "tenant-mode": "dedicated",
+  "description": "BlueEyes Sales Management - security descriptor (matches srv/utils/constants.js SCOPES)",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.SalesRep",
+      "description": "Create and submit sales orders"
+    },
+    {
+      "name": "$XSAPPNAME.SalesManager",
+      "description": "Level 1 (Sales Manager) approval inbox"
+    },
+    {
+      "name": "$XSAPPNAME.FinanceDirector",
+      "description": "Level 2 (Finance Director) approval inbox"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Master data administration (customers, products, integrations)"
+    },
+    {
+      "name": "$XSAPPNAME.WorkflowCallback",
+      "description": "SAP Build Process Automation workflow callback",
+      "grant-as-authority-to-apps": [
+        "$XSAPPNAME(application=sap-fiori!t0002)"
+      ]
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "SalesRep",
+      "description": "Sales representative",
+      "scope-references": [
+        "$XSAPPNAME.SalesRep"
+      ]
+    },
+    {
+      "name": "SalesManager",
+      "description": "Sales Manager (L1 approver)",
+      "scope-references": [
+        "$XSAPPNAME.SalesManager",
+        "$XSAPPNAME.SalesRep"
+      ]
+    },
+    {
+      "name": "FinanceDirector",
+      "description": "Finance Director (L2 approver)",
+      "scope-references": [
+        "$XSAPPNAME.FinanceDirector"
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "Administrator (all authorizations)",
+      "scope-references": [
+        "$XSAPPNAME.Admin",
+        "$XSAPPNAME.SalesRep",
+        "$XSAPPNAME.SalesManager",
+        "$XSAPPNAME.FinanceDirector",
+        "$XSAPPNAME.WorkflowCallback"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "BlueEyesSalesRep",
+      "description": "BlueEyes Sales Representative",
+      "role-template-references": [
+        "$XSAPPNAME.SalesRep"
+      ]
+    },
+    {
+      "name": "BlueEyesSalesManager",
+      "description": "BlueEyes Sales Manager (L1)",
+      "role-template-references": [
+        "$XSAPPNAME.SalesManager"
+      ]
+    },
+    {
+      "name": "BlueEyesFinanceDirector",
+      "description": "BlueEyes Finance Director (L2)",
+      "role-template-references": [
+        "$XSAPPNAME.FinanceDirector"
+      ]
+    },
+    {
+      "name": "BlueEyesAdmin",
+      "description": "BlueEyes Administrator",
+      "role-template-references": [
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ]
+}

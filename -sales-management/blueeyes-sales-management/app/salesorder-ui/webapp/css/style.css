@@ -1,0 +1,41 @@
+/* BlueEyes Sales Management - app styles */
+
+/* Dashboard / KPI cards */
+.kpiCard {
+    min-width: 170px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sapGroup_BorderColor);
+    border-radius: 0.5rem;
+    background: var(--sapBackgroundColor);
+    box-shadow: var(--sapContent_Shadow0);
+}
+
+.kpiIcon {
+    color: var(--sapBrandColor);
+    font-size: 1.5rem;
+}
+
+.kpiIconOk {
+    color: var(--sapPositiveColor);
+    font-size: 1.5rem;
+}
+
+.kpiIconWarn {
+    color: var(--sapWarningColor);
+    font-size: 1.5rem;
+}
+
+.kpiIconError {
+    color: var(--sapNegativeColor);
+    font-size: 1.5rem;
+}
+
+/* Chart panels keep a readable width on every screen */
+.chartPanel {
+    width: 100%;
+    max-width: 560px;
+}
+
+.chartPanel .sapVizFrame {
+    min-width: 280px;
+}

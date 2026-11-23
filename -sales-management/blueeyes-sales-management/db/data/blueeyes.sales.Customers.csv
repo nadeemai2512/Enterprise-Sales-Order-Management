@@ -1,0 +1,7 @@
+ID,Name,CustomerTier,RiskCategory,CreditLimit,CurrentExposure,S4CustomerID,IsBlocked,Email,Phone,City,Country
+faf442a7-46be-5495-8f2b-b20efeaeb7de,Acme Industrial Ltd,GOLD,LOW,150000,85000,1000231,false,procurement@acme-ind.com,+1-415-555-0101,San Francisco,US
+ebd3c30e-8644-5379-9a5c-8f22a619477b,Globex Manufacturing,PLATINUM,LOW,500000,320000,1000452,false,orders@globex-mfg.com,+49-30-555-0142,Berlin,DE
+541530b9-b338-51f2-8ed9-3f6756cf66c9,Stark Industries,GOLD,MEDIUM,200000,185000,1000783,false,supply@stark-ind.com,+1-212-555-0177,New York,US
+cc8c2eac-17f3-52e9-8871-9d4ddd5737b0,Wayne Enterprises,PLATINUM,LOW,750000,410000,1001124,false,purchasing@wayne-ent.com,+1-312-555-0190,Chicago,US
+bebb2c01-5a94-503d-9494-7febc45e53e3,Umbrella Corporation,STANDARD,HIGH,50000,48000,1002345,true,accounts@umbrella-corp.com,+81-3-555-0166,Tokyo,JP
+6851f9f7-1786-5df9-98a7-9ddd66ed4749,Initech LLC,STANDARD,MEDIUM,80000,12000,1002896,false,buying@initech.com,+1-512-555-0123,Austin,US
